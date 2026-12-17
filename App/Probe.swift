@@ -245,9 +245,20 @@ final class CarScene: UIResponder, CPTemplateApplicationSceneDelegate, CPSession
     func templateApplicationScene(_ scene: CPTemplateApplicationScene, didConnect controller: CPInterfaceController) {
         let config = CPSessionConfiguration(delegate: self)
         session = config
-        PlayerScreen.supportsVideo = config.supportsVideoPlayback
+        #if COMPAT_SDK
+        // Use the documented iOS 27 property only when exposed by the running OS.
+        let videoSupported: Bool
+        if #available(iOS 27.0, *), config.responds(to: NSSelectorFromString("supportsVideoPlayback")) {
+            videoSupported = (config.value(forKey: "supportsVideoPlayback") as? NSNumber)?.boolValue ?? false
+        } else {
+            videoSupported = false
+        }
+        #else
+        let videoSupported = config.supportsVideoPlayback
+        #endif
+        PlayerScreen.supportsVideo = videoSupported
         var rows: [CPListItem] = []
-        if config.supportsVideoPlayback {
+        if videoSupported {
             for (name, test) in [("Thử hình 30 giây", true), ("Mở lại link YouTube", false)] {
                 let row = CPListItem(text: name, detailText: "Xác nhận đã đỗ trên iPhone trước")
                 row.handler = { _, done in PlayerScreen.current?.fromCar(test: test); done() }

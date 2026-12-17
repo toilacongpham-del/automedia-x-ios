@@ -1,14 +1,14 @@
-name: AMX27
+name: AMX27Compat
 targets:
-  AMX27:
+  AMX27Compat:
     type: application
     platform: iOS
-    deploymentTarget: "27.0"
+    deploymentTarget: "18.0"
     sources: [App]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.automediax.carvideo
-        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CAR_VIDEO"
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CAR_VIDEO COMPAT_SDK"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         MARKETING_VERSION: "5.0"

@@ -1,3 +1,6 @@
+# Variante AMX27Compat
+Nhánh feature/amx-v5-compat biên dịch riêng bằng SDK 18.5 cho thiết bị mới, mức cài đặt từ iOS 18. Chỉ thử CarPlay video trên iOS 27. Khi chạy ứng dụng kiểm tra thuộc tính công khai supportsVideoPlayback của iOS 27, mặc định tắt nếu không có. Việc dùng SDK cũ có thể ảnh hưởng khả năng hiện ứng dụng. Vẫn phải có quyền CarPlay Video và xe hỗ trợ. Bản chuẩn SDK 27 và Classic nằm ở nhánh feature/amx-v5-dual. Hướng dẫn bản chuẩn ở dưới.
+
 # AutoMedia X 5 • Thử trên iPhone và Mitsubishi Xforce khi đỗ
 
 Hai cấu hình cùng dùng UIKit, WKWebView và AVPlayer. Chưa được kiểm chứng trên xe. Chỉ thử khi xe đỗ an toàn. Dừng trước khi lái. Xác nhận trong app là thao tác người dùng, không đọc được số P. Hệ thống xe và iOS kiểm soát đầu ra.
