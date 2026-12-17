@@ -11,9 +11,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {scheme: AMXPhone, spec: project.yml}
-          - {scheme: AMXCar, spec: car.yml}
-    runs-on: macos-26
+          - {scheme: AMXPhone, spec: project.yml, runner: macos-15-intel}
+          - {scheme: AMXCar, spec: car.yml, runner: xcode-27}
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
@@ -26,12 +26,6 @@ jobs:
         run: |
           set -eo pipefail
           if [[ "$SCHEME" = AMXCar ]]; then
-            for app in /Applications/Xcode*.app; do
-              if DEVELOPER_DIR="$app/Contents/Developer" xcrun --sdk iphoneos --show-sdk-version | grep -q '^27\.'; then
-                export DEVELOPER_DIR="$app/Contents/Developer"
-                break
-              fi
-            done
             xcrun --sdk iphoneos --show-sdk-version | grep -q '^27\.' || { echo 'Missing iOS 27 SDK'; exit 1; }
           fi
           xcodebuild -version
