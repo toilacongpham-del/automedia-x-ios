@@ -1,7 +1,7 @@
-name: YouTube test
+name: AMX V5
 "on":
   push:
-    branches: [main, feature/amx-v4-video]
+    branches: [feature/amx-v5-dual]
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -11,8 +11,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {scheme: AMXPhone, spec: project.yml, runner: macos-15-intel}
-          - {scheme: AMXCar, spec: car.yml, runner: xcode-27}
+          - {scheme: AMXClassic, spec: project.yml, runner: macos-15-intel}
+          - {scheme: AMX27, spec: car.yml, runner: xcode-27}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 25
     steps:
@@ -25,7 +25,7 @@ jobs:
           SPEC: ${{ matrix.spec }}
         run: |
           set -eo pipefail
-          if [[ "$SCHEME" = AMXCar ]]; then
+          if [[ "$SCHEME" = AMX27 ]]; then
             xcrun --sdk iphoneos --show-sdk-version | grep -q '^27\.' || { echo 'Missing iOS 27 SDK'; exit 1; }
           fi
           xcodebuild -version
@@ -33,6 +33,7 @@ jobs:
           mkdir -p Config
           xcodegen generate --spec "$SPEC"
           xcodebuild -scheme "$SCHEME" -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          test -s "build/Build/Products/Release-iphoneos/$SCHEME.app/check.mp4"
           mkdir Payload
           cp -R "build/Build/Products/Release-iphoneos/$SCHEME.app" Payload/
           test -x "Payload/$SCHEME.app/$SCHEME"
@@ -43,3 +44,4 @@ jobs:
         with:
           name: ${{ matrix.scheme }}-unsigned
           path: "*.ipa"
+

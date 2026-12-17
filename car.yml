@@ -1,6 +1,6 @@
-name: AMXCar
+name: AMX27
 targets:
-  AMXCar:
+  AMX27:
     type: application
     platform: iOS
     deploymentTarget: "27.0"
@@ -11,7 +11,7 @@ targets:
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CAR_VIDEO"
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
-        MARKETING_VERSION: "4.0"
+        MARKETING_VERSION: "5.0"
         CURRENT_PROJECT_VERSION: "1"
     info:
       path: Config/Info.plist
@@ -21,6 +21,9 @@ targets:
         UIApplicationSceneManifest:
           UIApplicationSupportsMultipleScenes: true
           UISceneConfigurations:
+            UIWindowSceneSessionRoleApplication:
+              - UISceneConfigurationName: Phone
+                UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).PhoneScene"
             CPTemplateApplicationSceneSessionRoleApplication:
               - UISceneClassName: CPTemplateApplicationScene
                 UISceneConfigurationName: Video
@@ -31,3 +34,4 @@ targets:
         com.apple.developer.carplay-video: true
     scheme:
       gatherCoverageData: false
+
