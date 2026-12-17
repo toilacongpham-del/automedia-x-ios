@@ -1,0 +1,33 @@
+name: AMXCar
+targets:
+  AMXCar:
+    type: application
+    platform: iOS
+    deploymentTarget: "27.0"
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.automediax.carvideo
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: "$(inherited) CAR_VIDEO"
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        MARKETING_VERSION: "4.0"
+        CURRENT_PROJECT_VERSION: "1"
+    info:
+      path: Config/Info.plist
+      properties:
+        CFBundleDisplayName: AutoMedia X
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: true
+          UISceneConfigurations:
+            CPTemplateApplicationSceneSessionRoleApplication:
+              - UISceneClassName: CPTemplateApplicationScene
+                UISceneConfigurationName: Video
+                UISceneDelegateClassName: "$(PRODUCT_MODULE_NAME).CarScene"
+    entitlements:
+      path: Config/Car.entitlements
+      properties:
+        com.apple.developer.carplay-video: true
+    scheme:
+      gatherCoverageData: false
