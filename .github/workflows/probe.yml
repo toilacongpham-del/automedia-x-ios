@@ -1,36 +1,51 @@
-name: AMX Probe
+name: YouTube test
 "on":
   push:
-    branches: [main]
+    branches: [main, feature/amx-v4-video]
   workflow_dispatch: {}
 permissions:
   contents: read
 jobs:
-  build:
-    runs-on: macos-15-intel
-    timeout-minutes: 20
+  compile:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {scheme: AMXPhone, spec: project.yml}
+          - {scheme: AMXCar, spec: car.yml}
+    runs-on: macos-26
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build unsigned IPA
+      - name: Build
+        env:
+          SCHEME: ${{ matrix.scheme }}
+          SPEC: ${{ matrix.spec }}
         run: |
-          set -euo pipefail
-          command -v xcodegen >/dev/null || brew install xcodegen
-          xcodegen generate
-          xcodebuild -scheme AMXProbe -configuration Release \
-            -destination 'generic/platform=iOS' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO build
-          rm -rf Payload AMXProbe-unsigned.ipa
+          set -eo pipefail
+          if [[ "$SCHEME" = AMXCar ]]; then
+            for app in /Applications/Xcode*.app; do
+              if DEVELOPER_DIR="$app/Contents/Developer" xcrun --sdk iphoneos --show-sdk-version | grep -q '^27\.'; then
+                export DEVELOPER_DIR="$app/Contents/Developer"
+                break
+              fi
+            done
+            xcrun --sdk iphoneos --show-sdk-version | grep -q '^27\.' || { echo 'Missing iOS 27 SDK'; exit 1; }
+          fi
+          xcodebuild -version
+          command -v xcodegen || brew install xcodegen
+          mkdir -p Config
+          xcodegen generate --spec "$SPEC"
+          xcodebuild -scheme "$SCHEME" -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
           mkdir Payload
-          cp -R build/Build/Products/Release-iphoneos/AMXProbe.app Payload/
-          test -x Payload/AMXProbe.app/AMXProbe
-          ditto -c -k --keepParent Payload AMXProbe-unsigned.ipa
-          unzip -t AMXProbe-unsigned.ipa
-          shasum -a 256 AMXProbe-unsigned.ipa >> "$GITHUB_STEP_SUMMARY"
+          cp -R "build/Build/Products/Release-iphoneos/$SCHEME.app" Payload/
+          test -x "Payload/$SCHEME.app/$SCHEME"
+          ditto -c -k --keepParent Payload "$SCHEME-unsigned.ipa"
+          unzip -t "$SCHEME-unsigned.ipa"
+          shasum -a 256 "$SCHEME-unsigned.ipa" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
-          name: AMXProbe-unsigned
-          path: AMXProbe-unsigned.ipa
-          if-no-files-found: error
-          retention-days: 3
+          name: ${{ matrix.scheme }}-unsigned
+          path: "*.ipa"
